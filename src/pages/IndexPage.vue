@@ -1,43 +1,184 @@
 <template>
-  <q-page class="row items-center justify-evenly">
-    <example-component
-      title="Example component"
-      active
-      :todos="todos"
-      :meta="meta"
-    ></example-component>
+  <q-page class="q-pa-md">
+    <!-- Vista de Contador -->
+    <div v-if="currentView === 'counter'" class="coin-counter-app">
+      <div class="text-center q-mb-lg">
+        <h3 class="text-h3 text-primary q-my-lg">💰 Contador de Monedas</h3>
+        <p class="text-subtitle1 text-grey-7">
+          Cuenta y suma diferentes denominaciones de dinero de forma fácil y rápida
+        </p>
+      </div>
+
+      <div class="counter-container">
+        <!-- Selector de moneda -->
+        <CurrencySelector
+          v-model="selectedCurrencyCode"
+          :currencies="coinCounter.availableCurrencies.value"
+          @currency-changed="onCurrencyChanged"
+          class="q-mb-lg"
+        />
+
+        <!-- Denominaciones de la moneda seleccionada -->
+        <div v-if="coinCounter.selectedCurrency.value" class="q-mt-md">
+          <CurrencyDenominations
+            :currency="coinCounter.selectedCurrency.value"
+            :counts="coinCounter.counts.value"
+            @update:counts="coinCounter.counts.value = $event"
+          />
+
+          <!-- Botones de acción -->
+          <div class="action-buttons q-mt-lg">
+            <div class="row q-gutter-md justify-center">
+              <q-btn
+                color="negative"
+                icon="refresh"
+                label="Limpiar"
+                @click="coinCounter.resetCounts()"
+                :disable="coinCounter.totalAmount.value === 0"
+              />
+
+              <q-btn
+                color="positive"
+                icon="save"
+                label="Guardar Sesión"
+                @click="showSaveDialog = true"
+                :disable="coinCounter.totalAmount.value === 0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado inicial -->
+        <div v-else class="text-center q-mt-xl">
+          <q-icon name="account_balance_wallet" size="4rem" color="grey-5" />
+          <p class="text-subtitle1 text-grey-6 q-mt-md">
+            Selecciona una moneda para comenzar a contar
+          </p>
+        </div>
+      </div>
+
+      <!-- Diálogo para guardar sesión -->
+      <q-dialog v-model="showSaveDialog" persistent>
+        <q-card style="min-width: 350px">
+          <q-card-section>
+            <div class="text-h6">Guardar Sesión</div>
+          </q-card-section>
+
+          <q-card-section class="q-pt-none">
+            <q-input
+              v-model="sessionName"
+              label="Nombre de la sesión"
+              filled
+              autofocus
+              @keyup.enter="saveSession"
+            />
+          </q-card-section>
+
+          <q-card-actions align="right" class="text-primary">
+            <q-btn flat label="Cancelar" v-close-popup />
+            <q-btn flat label="Guardar" @click="saveSession" :disable="!sessionName.trim()" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+    </div>
+
+    <!-- Vista de Sesiones -->
+    <div v-else-if="currentView === 'sessions'" class="sessions-view">
+      <SessionsView />
+    </div>
+
+    <!-- Vista de Monedas Personalizadas -->
+    <div v-else-if="currentView === 'currencies'" class="currencies-view">
+      <CurrenciesView />
+    </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import type { Todo, Meta } from 'components/models';
-import ExampleComponent from 'components/ExampleComponent.vue';
+import { useCoinCounter } from '@/composables/useCoinCounter';
+import CurrencySelector from '@/components/CurrencySelector.vue';
+import CurrencyDenominations from '@/components/CurrencyDenominations.vue';
+import SessionsView from '@/components/SessionsView.vue';
+import CurrenciesView from '@/components/CurrenciesView.vue';
+import type { Currency } from '@/types/currency';
+import { useQuasar } from 'quasar';
 
-const todos = ref<Todo[]>([
-  {
-    id: 1,
-    content: 'ct1',
-  },
-  {
-    id: 2,
-    content: 'ct2',
-  },
-  {
-    id: 3,
-    content: 'ct3',
-  },
-  {
-    id: 4,
-    content: 'ct4',
-  },
-  {
-    id: 5,
-    content: 'ct5',
-  },
-]);
+// Props del layout
+interface Props {
+  currentView?: string;
+}
 
-const meta = ref<Meta>({
-  totalCount: 1200,
+const props = withDefaults(defineProps<Props>(), {
+  currentView: 'counter',
 });
+
+const $q = useQuasar();
+const coinCounter = useCoinCounter();
+
+const selectedCurrencyCode = ref<string>('');
+const showSaveDialog = ref(false);
+const sessionName = ref('');
+const currentView = ref(props.currentView);
+
+// Métodos
+const onCurrencyChanged = (currency: Currency) => {
+  coinCounter.setCurrency(currency);
+};
+
+const saveSession = () => {
+  if (!sessionName.value.trim()) return;
+
+  const success = coinCounter.saveSession(sessionName.value);
+  showSaveDialog.value = false;
+
+  if (success) {
+    $q.notify({
+      color: 'positive',
+      message: 'Sesión guardada exitosamente',
+      icon: 'check_circle',
+      position: 'top',
+    });
+    sessionName.value = '';
+  } else {
+    $q.notify({
+      color: 'negative',
+      message: 'Error al guardar la sesión',
+      icon: 'error',
+      position: 'top',
+    });
+  }
+};
+
+// Watch para actualizar la vista cuando cambie desde el layout
+import { watch } from 'vue';
+watch(
+  () => props.currentView,
+  (newView) => {
+    currentView.value = newView;
+  },
+);
 </script>
+
+<style scoped>
+.coin-counter-app {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.counter-container {
+  margin: 0 auto;
+}
+
+.action-buttons {
+  background: rgba(var(--q-primary-rgb), 0.02);
+  padding: 16px;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .coin-counter-app {
+    padding: 8px;
+  }
+}
+</style>

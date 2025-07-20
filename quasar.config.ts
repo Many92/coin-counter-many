@@ -2,6 +2,7 @@
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
 import { defineConfig } from '#q-app/wrappers';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -59,9 +60,17 @@ export default defineConfig((/* ctx */) => {
       // polyfillModulePreload: true,
       // distDir
 
-      // extendViteConf (viteConf) {},
+      // extendViteConf (viteConf) {
+      //   viteConf.resolve = viteConf.resolve || {};
+      //   viteConf.resolve.alias = {
+      //     ...viteConf.resolve.alias,
+      //     '@': path.join(__dirname, 'src'),
+      //   };
+      // },
       // viteVuePluginOptions: {},
-
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
       vitePlugins: [
         [
           'vite-plugin-checker',
@@ -98,7 +107,7 @@ export default defineConfig((/* ctx */) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: [],
+      plugins: ['Notify'],
     },
 
     // animations: 'all', // --- includes all animations
