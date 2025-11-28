@@ -5,7 +5,8 @@
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
 
         <q-toolbar-title class="text-center">
-          💰 Contador de Monedas <span v-if="store.nameSession"> {{ store.nameSession }} </span>
+          💰 <span v-if="!store.nameSession"> Contador de Monedas </span>
+          <span v-else>CM {{ store.nameSession }} </span>
         </q-toolbar-title>
 
         <q-btn flat dense round icon="settings" @click="showSettings = true" />

@@ -1,1 +1,11 @@
 // app global css in SCSS form
+@import 'src/css/theme.scss';
+
+/* Small modern base tweaks */
+html, body, #q-app {
+	height: 100%;
+}
+
+h5 { color: var(--text); }
+
+.q-page { padding: 16px; }

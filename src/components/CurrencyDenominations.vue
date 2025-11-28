@@ -1,11 +1,9 @@
 <template>
   <div class="currency-denominations">
     <q-card flat bordered>
-      <q-card-section>
-        <div class="text-h6 text-primary q-mb-md">
-          {{ currency.name }} ({{ currency.code }})
-        </div>
-        
+      <q-card-section class="q-pa-sm">
+        <div class="text-h6 text-primary q-mb-sm">{{ currency.name }} ({{ currency.code }})</div>
+
         <!-- Separar billetes y monedas -->
         <div class="denomination-sections">
           <!-- Billetes -->
@@ -14,7 +12,7 @@
               <q-icon name="account_balance_wallet" size="sm" color="primary" />
               <span class="text-subtitle1 text-weight-medium q-ml-sm">Billetes</span>
             </div>
-            
+
             <div class="denomination-list">
               <DenominationItem
                 v-for="denomination in bills"
@@ -33,7 +31,7 @@
               <q-icon name="paid" size="sm" color="primary" />
               <span class="text-subtitle1 text-weight-medium q-ml-sm">Monedas</span>
             </div>
-            
+
             <div class="denomination-list">
               <DenominationItem
                 v-for="denomination in coins"
@@ -54,7 +52,7 @@
       :currency="currency"
       :total="totalAmount"
       :count-summary="countSummary"
-      class="q-mt-md"
+      class="q-mt-sm"
     />
   </div>
 </template>
@@ -80,44 +78,51 @@ const emit = defineEmits<{
 }>();
 
 // Computados
-const bills = computed(() =>
-  props.currency.denominations
-    .filter(d => d.type === 'bill')
-    .sort((a, b) => b.value - a.value) // Mayor a menor
+const bills = computed(
+  () =>
+    props.currency.denominations.filter((d) => d.type === 'bill').sort((a, b) => b.value - a.value), // Mayor a menor
 );
 
-const coins = computed(() =>
-  props.currency.denominations
-    .filter(d => d.type === 'coin')
-    .sort((a, b) => b.value - a.value) // Mayor a menor
+const coins = computed(
+  () =>
+    props.currency.denominations.filter((d) => d.type === 'coin').sort((a, b) => b.value - a.value), // Mayor a menor
 );
 
 const totalAmount = computed(() => {
-  return Object.entries(props.counts)
-    .reduce((total, [denominationId, count]) => {
-      const denomination = props.currency.denominations.find(d => getDenominationId(d) === denominationId);
-      return total + (denomination ? denomination.value * count : 0);
-    }, 0);
+  return Object.entries(props.counts).reduce((total, [denominationId, count]) => {
+    const denomination = props.currency.denominations.find(
+      (d) => getDenominationId(d) === denominationId,
+    );
+    return total + (denomination ? denomination.value * count : 0);
+  }, 0);
 });
 
 const countSummary = computed(() => {
   const billTotal = Object.entries(props.counts)
     .filter(([denominationId]) => {
-      const denomination = props.currency.denominations.find(d => getDenominationId(d) === denominationId);
+      const denomination = props.currency.denominations.find(
+        (d) => getDenominationId(d) === denominationId,
+      );
       return denomination?.type === 'bill';
     })
     .reduce((total, [denominationId, count]) => {
-      const denomination = props.currency.denominations.find(d => getDenominationId(d) === denominationId);
+      const denomination = props.currency.denominations.find(
+        (d) => getDenominationId(d) === denominationId,
+      );
       return total + (denomination ? denomination.value * count : 0);
     }, 0);
 
   const coinTotal = Object.entries(props.counts)
     .filter(([denominationId]) => {
-      const denomination = props.currency.denominations.find(d => getDenominationId(d) === denominationId);
+      const denomination = props.currency.denominations.find(
+        (d) => getDenominationId(d) === denominationId,
+      );
       return denomination?.type === 'coin';
     })
     .reduce((total, [denominationId, count]) => {
-      const denomination = props.currency.denominations.find(d => getDenominationId(d) === denominationId);
+      const denomination = props.currency.denominations.find(
+        (d) => getDenominationId(d) === denominationId,
+      );
       return total + (denomination ? denomination.value * count : 0);
     }, 0);
 
@@ -137,13 +142,13 @@ const getCount = (denominationId: string) => {
 
 const updateCount = (denominationId: string, count: number) => {
   const newCounts = { ...props.counts };
-  
+
   if (count === 0) {
     delete newCounts[denominationId];
   } else {
     newCounts[denominationId] = count;
   }
-  
+
   emit('update:counts', newCounts);
 };
 </script>
@@ -157,7 +162,7 @@ const updateCount = (denominationId: string, count: number) => {
 .denomination-sections {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 
 .denomination-section {
@@ -178,20 +183,20 @@ const updateCount = (denominationId: string, count: number) => {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 @media (max-width: 768px) {
   .denomination-sections {
-    gap: 16px;
+    gap: 14px;
   }
-  
+
   .section-header {
-    padding: 12px;
+    padding: 10px;
   }
-  
+
   .denomination-list {
-    padding: 12px;
+    padding: 10px;
   }
 }
 </style>

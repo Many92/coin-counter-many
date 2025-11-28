@@ -67,6 +67,7 @@ export const useCounterStore = defineStore('counter', {
     loadSession(sessionId: string): boolean {
       const session = StorageService.getSession(sessionId);
       if (session) {
+        console.log('Loaded session:', session);
         this.currentSession = { ...session };
         return true;
       }

@@ -1,7 +1,8 @@
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import type { Currency, CoinCount } from '@/types/currency';
 import { useCounterStore } from '@/stores/counter-store';
 import { parseDenominationId } from '@/utils/denomination-utils';
+import type { CounterSession } from '@/types/currency';
 
 /**
  * Composable para manejar la lógica del contador de monedas
@@ -54,6 +55,68 @@ export function useCoinCounter() {
     selectedCurrency.value = currency;
     resetCounts();
   };
+
+  // Aplicar una sesión cargada a la UI (selecciona la primera moneda encontrada o la indicada)
+  const applySessionToUI = (session: CounterSession | null, currencyCode?: string) => {
+    if (!session) return;
+
+    // Si no hay totales, no hacer nada
+    if (!session.totals || session.totals.length === 0) return;
+    // Buscar el total que coincida con currencyCode si fue provisto
+    let primary = session.totals[0];
+    if (currencyCode) {
+      const found = session.totals.find((t) => t.currencyCode === currencyCode);
+      if (found) primary = found;
+    }
+
+    const currency = store.getCurrencyByCode(primary?.currencyCode as string);
+    if (!currency) return;
+
+    // Seleccionar moneda y poblar counts
+    selectedCurrency.value = currency;
+    const newCounts: Record<string, number> = {};
+    primary?.counts.forEach((c) => {
+      newCounts[c.denominationId] = c.count;
+    });
+    counts.value = newCounts;
+  };
+
+  // Vigilar cambios en la sesión actual de la store y aplicar automáticamente
+  watch(
+    () => store.currentSession,
+    (sess) => {
+      applySessionToUI(sess);
+    },
+    { immediate: true },
+  );
+
+  // Escuchar eventos globales para aplicar una sesión específica (desde SessionsView)
+  if (typeof window !== 'undefined') {
+    const onApplyEvent = (e: Event) => {
+      try {
+        const detail = (e as CustomEvent).detail || {};
+        const sessionId = detail.sessionId as string | undefined;
+        const currencyCode = detail.currencyCode as string | undefined;
+
+        if (!sessionId) return;
+
+        // Intentar encontrar la sesión en la store primero
+        let session = store.savedSessions.find((s) => s.id === sessionId) || null;
+        if (!session) {
+          // Forzar recarga de sesiones desde storage y volver a intentar
+          store.loadStoredData();
+          session = store.savedSessions.find((s) => s.id === sessionId) || null;
+        }
+        if (session) {
+          applySessionToUI(session, currencyCode);
+        }
+      } catch (err) {
+        console.debug('apply session event handler error', err);
+      }
+    };
+
+    window.addEventListener('coin-counter-apply-session', onApplyEvent as EventListener);
+  }
 
   const updateCount = (denominationId: string, count: number) => {
     if (count < 0) return;

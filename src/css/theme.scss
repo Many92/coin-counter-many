@@ -1,0 +1,137 @@
+// Theme variables and modern palette
+:root {
+  --bg: #0f1724; /* dark fallback, overwritten by light */
+  --card: #0b1220;
+  --text: #e6eef8;
+  --muted: #9aa8bf;
+  --primary: #6d28d9; /* violet */
+  --accent: #06b6d4; /* cyan */
+  --success: #10b981;
+  --danger: #ef4444;
+  /* Quasar integration vars (map to our palette) */
+  --q-color-primary: var(--primary);
+  --q-color-secondary: var(--accent);
+   /* Spacing System */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* Typography */
+  --font-main: 'Inter', sans-serif;
+  --radius: 12px;
+  --radius-lg: 20px;
+
+  /* Animations */
+  --transition-fast: 150ms ease;
+  --transition-medium: 300ms ease;
+}
+
+/* Light theme overrides */
+:root:not(.theme--dark) {
+  --bg: #f7fbff;
+  --card: #ffffff;
+  --text: #0f1724;
+  --muted: #475569;
+  --primary: #4f46e5;
+  --accent: #0891b2;
+  --success: #059669;
+  --danger: #dc2626;
+}
+
+/* Dark theme overrides */
+.theme--dark {
+  --bg: #071025;
+  --card: #071a2b;
+  --text: #e6eef8;
+  --muted: #7b93ad;
+  --primary: #7c3aed;
+  --accent: #06b6d4;
+  --success: #10b981;
+  --danger: #ef4444;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
+  transition: background var(--transition-medium),
+              color var(--transition-medium);
+}
+
+.card-modern {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.accent-pill {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: white;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* Quasar component overrides to give a distinct modern look */
+.header-modern {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(0,0,0,0));
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.q-drawer {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  border-right: 1px solid rgba(255,255,255,0.03);
+}
+
+.q-btn {
+  --btn-bg: transparent;
+}
+
+
+.q-btn .q-icon {
+  color: var(--muted);
+}
+
+/* Primary buttons with gradient */
+.q-btn--primary {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: white;
+  border-radius: 10px;
+  box-shadow: 0 6px 14px rgba(32, 22, 62, 0.25);
+}
+
+/* Cards modern look */
+.q-card.card-modern {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+  border: none;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+}
+
+/* Tweak list items */
+.q-item {
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+}
+
+.bordered-active {
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25) inset;
+  outline: 2px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+}
+
+/* Ensure drawer captions and muted text are visible in dark mode */
+.q-drawer {
+  color: var(--text);
+}
+.q-drawer .q-item__label--caption,
+.q-drawer .q-item-label__caption {
+  color: var(--muted) !important;
+}
+
+.q-drawer .q-item-label.header {
+  color: var(--text) !important;
+}

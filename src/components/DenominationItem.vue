@@ -1,65 +1,59 @@
 <template>
   <q-card flat bordered class="denomination-item">
-    <q-card-section class="row items-center no-wrap">
-      <!-- Información de la denominación -->
-      <div class="col-4">
-        <div class="denomination-badge" :style="{ backgroundColor: denomination.color }">
+    <q-card-section class="compact-section">
+      <!-- Todos los elementos en una sola fila -->
+      <div class="denomination-single-row" style="display: flex; align-items: center; gap: 10px">
+        <div class="denomination-badge-compact" :style="{ backgroundColor: denomination.color }">
           <q-icon
             :name="denomination.type === 'coin' ? 'paid' : 'account_balance_wallet'"
-            size="sm"
+            size="xs"
             color="white"
           />
         </div>
-        <div class="denomination-info">
-          <div class="text-body2 text-weight-medium">
-            {{ formattedValue }}
-          </div>
+        <div class="denomination-info-compact">
+          <div class="text-body2 text-weight-medium">{{ formattedValue }}</div>
           <div class="text-caption text-grey-6">
             {{ denomination.type === 'coin' ? 'Moneda' : 'Billete' }}
           </div>
         </div>
-      </div>
 
-      <!-- Controles de cantidad -->
-      <div class="col-8 row items-center justify-end q-gutter-sm">
-        <q-btn
-          round
-          flat
-          size="sm"
-          icon="remove"
-          color="negative"
-          :disable="count === 0"
-          @click="decrementCount"
-          class="control-btn"
-        />
+        <!-- Controles de cantidad en la misma fila -->
+        <div class="controls-inline" style="display: flex; align-items: center; gap: 4px">
+          <q-btn
+            round
+            flat
+            size="xs"
+            icon="remove"
+            color="negative"
+            :disable="count === 0"
+            @click="decrementCount"
+            class="control-btn-compact"
+          />
 
-        <q-input
-          v-model.number="localCount"
-          type="number"
-          min="0"
-          dense
-          outlined
-          class="count-input"
-          input-style="text-align: center; font-weight: 500;"
-          @update:model-value="updateCount"
-        />
+          <q-input
+            v-model.number="localCount"
+            type="number"
+            min="0"
+            dense
+            borderless
+            class="count-input-compact"
+            input-style="text-align: center; font-weight: 500; font-size: 14px;"
+            @update:model-value="updateCount"
+          />
 
-        <q-btn
-          round
-          flat
-          size="sm"
-          icon="add"
-          color="positive"
-          @click="incrementCount"
-          class="control-btn"
-        />
+          <q-btn
+            round
+            flat
+            size="xs"
+            icon="add"
+            color="positive"
+            @click="incrementCount"
+            class="control-btn-compact"
+          />
+        </div>
 
-        <!-- Total para esta denominación -->
-        <div class="total-amount">
-          <div class="text-caption text-grey-6">Total</div>
-          <div class="text-body2 text-weight-medium">
-            {{ formattedTotal }}
-          </div>
+        <div class="total-compact text-right">
+          <div class="text-body2 text-weight-medium text-primary">{{ formattedTotal }}</div>
         </div>
       </div>
     </q-card-section>
@@ -120,75 +114,77 @@ watch(
   () => props.count,
   (newCount) => {
     localCount.value = newCount;
-  }
+  },
 );
 </script>
 
 <style scoped>
 .denomination-item {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   transition: all 0.2s ease;
 }
 
 .denomination-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
-.denomination-badge {
-  width: 40px;
-  height: 40px;
+.compact-section {
+  padding: 8px 12px;
+}
+
+.denomination-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.denomination-badge-compact {
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
 }
 
-.denomination-info {
-  text-align: center;
+.denomination-info-compact {
+  flex: 1;
+  margin-left: 8px;
+  text-align: left;
 }
 
-.count-input {
-  width: 80px;
+.total-compact {
+  flex-shrink: 0;
+  min-width: 60px;
 }
 
-.count-input :deep(.q-field__control) {
-  height: 36px;
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(var(--q-primary-rgb), 0.03);
+  border-radius: 20px;
+  padding: 4px 8px;
 }
 
-.control-btn {
-  width: 32px;
-  height: 32px;
+.count-input-compact {
+  width: 50px;
+  background: white;
+  border-radius: 8px;
 }
 
-.total-amount {
-  min-width: 80px;
-  text-align: center;
-  padding: 8px;
-  background: rgba(var(--q-primary-rgb), 0.05);
-  border-radius: 4px;
+.count-input-compact :deep(.q-field__control) {
+  height: 24px;
+  min-height: 24px;
 }
 
-@media (max-width: 600px) {
-  .denomination-item .row {
-    flex-direction: column;
-  }
-  
-  .col-4, .col-8 {
-    width: 100%;
-  }
-  
-  .col-4 {
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-  }
-  
-  .denomination-badge {
-    margin-bottom: 0;
-  }
+.control-btn-compact {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
 }
 </style>

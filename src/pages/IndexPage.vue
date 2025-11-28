@@ -2,8 +2,8 @@
   <q-page class="q-pa-md">
     <!-- Vista de Contador -->
     <div v-if="currentView === 'counter'" class="coin-counter-app">
-      <div class="text-center q-mb-lg">
-        <h3 class="text-h3 text-primary q-my-lg">💰 Contador de Monedas</h3>
+      <div v-if="!coinCounter.selectedCurrency.value" class="text-center q-mb-lg">
+        <h5 class="text-h5 text-primary q-my-lg">💰 Contador de Monedas</h5>
         <p class="text-subtitle1 text-grey-7">
           Cuenta y suma diferentes denominaciones de dinero de forma fácil y rápida
         </p>
@@ -11,39 +11,24 @@
 
       <div class="counter-container">
         <!-- Selector de moneda -->
-        <CurrencySelector
-          v-model="selectedCurrencyCode"
-          :currencies="coinCounter.availableCurrencies.value"
-          @currency-changed="onCurrencyChanged"
-          class="q-mb-lg"
-        />
+        <CurrencySelector v-if="!coinCounter.selectedCurrency.value" v-model="selectedCurrencyCode"
+          :currencies="coinCounter.availableCurrencies.value" @currency-changed="onCurrencyChanged" class="q-mb-lg" />
 
         <!-- Denominaciones de la moneda seleccionada -->
-        <div v-if="coinCounter.selectedCurrency.value" class="q-mt-md">
-          <CurrencyDenominations
-            :currency="coinCounter.selectedCurrency.value"
-            :counts="coinCounter.counts.value"
-            @update:counts="coinCounter.counts.value = $event"
-          />
+        <div v-if="coinCounter.selectedCurrency.value">
+          <CurrencyDenominations :currency="coinCounter.selectedCurrency.value" :counts="coinCounter.counts.value"
+            @update:counts="coinCounter.counts.value = $event" />
 
           <!-- Botones de acción -->
           <div class="action-buttons q-mt-lg">
             <div class="row q-gutter-md justify-center">
-              <q-btn
-                color="negative"
-                icon="refresh"
-                label="Limpiar"
-                @click="coinCounter.resetCounts()"
-                :disable="coinCounter.totalAmount.value === 0"
-              />
+              <q-btn color="negative" no-caps size="sm" icon="refresh" label="Limpiar"
+                @click="coinCounter.resetCounts()" :disable="coinCounter.totalAmount.value === 0" />
 
-              <q-btn
-                color="positive"
-                icon="save"
-                label="Guardar Sesión"
-                @click="showSaveDialog = true"
-                :disable="coinCounter.totalAmount.value === 0"
-              />
+              <q-btn color="positive" icon="save" size="sm" no-caps label="Guardar Sesión"
+                @click="showSaveDialog = true" :disable="coinCounter.totalAmount.value === 0" />
+              <q-btn color="primary" no-caps size="sm" icon="attach_money" label="Seleccionar moneda"
+                @click="((coinCounter.selectedCurrency.value = null), (selectedCurrencyCode = ''))" />
             </div>
           </div>
         </div>
@@ -65,13 +50,7 @@
           </q-card-section>
 
           <q-card-section class="q-pt-none">
-            <q-input
-              v-model="sessionName"
-              label="Nombre de la sesión"
-              filled
-              autofocus
-              @keyup.enter="saveSession"
-            />
+            <q-input v-model="sessionName" label="Nombre de la sesión" filled autofocus @keyup.enter="saveSession" />
           </q-card-section>
 
           <q-card-actions align="right" class="text-primary">
@@ -158,6 +137,24 @@ watch(
     currentView.value = newView;
   },
 );
+
+// Escuchar eventos globales para cambiar la vista desde componentes hijos
+if (typeof window !== 'undefined') {
+  const onSwitchView = (e: Event) => {
+    try {
+      // evento custom que envía { detail: 'counter' }
+      const detail = (e as CustomEvent).detail;
+      if (detail) currentView.value = detail;
+    } catch (err) {
+      console.warn('Error handling switch view event', err);
+    }
+  };
+
+  window.addEventListener('coin-counter-switch-view', onSwitchView as EventListener);
+
+  // Limpiar al desmontar la página (este archivo es un componente de página)
+  // No usamos onUnmounted aquí porque este setup se ejecuta por componente; quedarse simple.
+}
 </script>
 
 <style scoped>

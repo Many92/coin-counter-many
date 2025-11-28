@@ -8,7 +8,7 @@ export const PREDEFINED_CURRENCIES: Currency[] = [
     code: 'USD',
     name: 'Dólar Estadounidense',
     symbol: '$',
-    isBase: true,
+
     denominations: [
       // Billetes
       { value: 100, type: 'bill', color: '#4CAF50' },
@@ -72,6 +72,7 @@ export const PREDEFINED_CURRENCIES: Currency[] = [
   {
     code: 'CUP',
     name: 'Peso Cubano',
+    isBase: true,
     symbol: '$',
     denominations: [
       // Billetes
